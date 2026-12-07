@@ -1,0 +1,1017 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Faro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F3F6FA;
+  --surface: #FFFFFF;
+  --fg: #0E1A2B;
+  --muted: #56667C;
+  --line: #D9E0EA;
+  --hover: #EAF0F8;
+  --link: #0B4FA6;
+  --accent: #E09A00;
+  --mark: #FFE7A0;
+  --btn-bg: #0E1A2B;
+  --btn-fg: #FFFFFF;
+  --ring: rgba(11, 79, 166, .22);
+  --shadow: rgba(14, 26, 43, .09);
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #08111E; --surface: #0F1D31; --fg: #E8EFF8; --muted: #92A3BA; --line: #22354F;
+    --hover: #172A44; --link: #86B8F7; --accent: #FFC233; --mark: #5C4708;
+    --btn-bg: #FFC233; --btn-fg: #1A1300; --ring: rgba(134, 184, 247, .3); --shadow: rgba(0, 0, 0, .45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #08111E; --surface: #0F1D31; --fg: #E8EFF8; --muted: #92A3BA; --line: #22354F;
+  --hover: #172A44; --link: #86B8F7; --accent: #FFC233; --mark: #5C4708;
+  --btn-bg: #FFC233; --btn-fg: #1A1300; --ring: rgba(134, 184, 247, .3); --shadow: rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 1rem/1.55 var(--font-body);
+  padding-block: 0 3rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button { font: inherit; color: inherit; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.shell { max-width: 72rem; margin: 0 auto; }
+
+.top { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 2rem; padding-block: 1.1rem; }
+.logo {
+  display: inline-flex; align-items: center; gap: .5rem; background: none; border: 0; padding: 0; cursor: pointer;
+  font: 700 1.6rem/1 var(--font-display); letter-spacing: -.03em; color: var(--fg);
+}
+.logo svg { width: 1.35em; height: 1.35em; }
+.searchform { position: relative; flex: 1 1 18rem; min-width: 0; max-width: 42rem; }
+.box {
+  display: flex; align-items: center; gap: .25rem; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 999px; padding: .25rem .3rem .25rem 1.15rem; box-shadow: 0 1px 3px var(--shadow);
+}
+.box:focus-within { border-color: var(--link); box-shadow: 0 0 0 3px var(--ring); }
+.box input {
+  flex: 1; min-width: 0; border: 0; background: transparent; color: var(--fg);
+  font: 400 1.0625rem/1.4 var(--font-body); padding: .65rem .25rem; outline: none;
+}
+.box input::placeholder { color: var(--muted); }
+.clear { background: none; border: 0; color: var(--muted); width: 2.25rem; height: 2.25rem; border-radius: 50%; cursor: pointer; font-size: 1.35rem; line-height: 1; }
+.clear:hover { background: var(--hover); color: var(--fg); }
+.go {
+  border: 0; border-radius: 999px; padding: .7rem 1.3rem; background: var(--btn-bg); color: var(--btn-fg);
+  font: 600 .95rem var(--font-body); cursor: pointer;
+}
+.go:hover { filter: brightness(1.08); }
+
+.sugg {
+  position: absolute; left: 0; right: 0; top: calc(100% + .45rem); z-index: 20; margin: 0; padding: .35rem; list-style: none;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 1.1rem; box-shadow: 0 14px 36px var(--shadow);
+}
+.sugg li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem .85rem; border-radius: .65rem; cursor: pointer; }
+.sugg li[aria-selected="true"], .sugg li:hover { background: var(--hover); }
+.sugg .cat { color: var(--muted); font: 400 .75rem var(--font-mono); white-space: nowrap; align-self: center; }
+.sugg .recent { color: var(--muted); }
+
+.is-home .top { flex-direction: column; justify-content: center; padding-top: clamp(2.5rem, 17vh, 9rem); gap: 1.6rem; }
+.is-home .logo { font-size: clamp(2.8rem, 11vw, 4.4rem); gap: .6rem; }
+.is-home .searchform { flex: none; width: 100%; }
+.home { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; padding-top: .5rem; }
+.tagline { margin: 0; color: var(--muted); max-width: 34rem; text-wrap: balance; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.chip {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: .4rem .9rem; cursor: pointer;
+  font-size: .9rem;
+}
+.chip:hover { background: var(--hover); }
+.ghost { background: none; border: 1px solid var(--line); border-radius: .6rem; padding: .5rem .9rem; cursor: pointer; color: var(--fg); font-size: .92rem; }
+.ghost:hover { background: var(--hover); }
+.fine { margin: 1rem 0 0; font: 400 .78rem/1.5 var(--font-mono); color: var(--muted); max-width: 38rem; text-wrap: balance; }
+
+.meta { display: flex; flex-direction: column; gap: .6rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
+.tab { background: none; border: 1px solid transparent; border-radius: 999px; padding: .3rem .85rem; cursor: pointer; font-size: .9rem; color: var(--muted); }
+.tab:hover { background: var(--hover); color: var(--fg); }
+.tab[aria-pressed="true"] { background: var(--fg); color: var(--bg); font-weight: 500; }
+.tab .n { font: 400 .75rem var(--font-mono); margin-left: .35rem; opacity: .75; }
+.stats { margin: 0; color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
+.didyou, .partial { margin: 0; font-size: .98rem; }
+.didyou button { background: none; border: 0; padding: 0; color: var(--link); font-weight: 600; font-style: italic; cursor: pointer; text-decoration: underline; }
+.partial { color: var(--muted); font-size: .9rem; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 3rem; align-items: start; }
+.col-main { min-width: 0; }
+@media (min-width: 62rem) {
+  .layout { grid-template-columns: minmax(0, 41rem) minmax(0, 22rem); }
+  .col-main { grid-column: 1; grid-row: 1; }
+  .claude { grid-column: 2; grid-row: 1; position: sticky; top: 1rem; }
+}
+.hits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.7rem; }
+.crumb { margin: 0 0 .15rem; font: 400 .75rem/1.4 var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+.hit h3 { margin: 0; font: 500 1.28rem/1.3 var(--font-display); letter-spacing: -.01em; }
+.hit h3 button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; color: var(--link); font: inherit; }
+.hit h3 button:hover { text-decoration: underline; }
+.snip { margin: .3rem 0 0; color: var(--fg); opacity: .88; max-width: 60ch; }
+mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 .12em; }
+.score { font: 400 .72rem var(--font-mono); color: var(--muted); margin-top: .35rem; }
+
+.claude { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem 1.15rem 1.1rem; min-width: 0; }
+.claude h2 { margin: 0 0 .5rem; display: flex; align-items: center; gap: .5rem; font: 700 .95rem var(--font-display); letter-spacing: -.01em; }
+.claude h2 svg { width: 1.1rem; height: 1.1rem; flex: none; }
+.claude .body p { margin: 0 0 .6rem; }
+.claude .body p:last-child { margin: 0; }
+.claude .body.loading { color: var(--muted); }
+.claude .note { margin: .8rem 0 0; font: 400 .72rem/1.45 var(--font-mono); color: var(--muted); }
+
+.pager { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: 2.2rem; }
+.pager button { min-width: 2.4rem; height: 2.4rem; padding: 0 .75rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--surface); cursor: pointer; font-variant-numeric: tabular-nums; }
+.pager button:hover:not(:disabled) { background: var(--hover); }
+.pager button[aria-current="page"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.pager button:disabled { opacity: .4; cursor: default; }
+.empty h2 { font: 500 1.3rem var(--font-display); margin: 0 0 .5rem; }
+.empty ul { color: var(--muted); padding-left: 1.2rem; margin: .5rem 0 0; }
+.webnote { margin: 2.5rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+.webnote a { color: var(--link); }
+
+.reader { max-width: 40rem; padding-top: .5rem; }
+.reader h1 { font: 700 clamp(1.9rem, 5vw, 2.6rem)/1.1 var(--font-display); letter-spacing: -.025em; margin: .2rem 0 1rem; text-wrap: balance; outline: none; }
+.reader .text { font-size: 1.125rem; line-height: 1.75; margin: 0; }
+.reader h2 { font: 700 .8rem var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 2.4rem 0 .6rem; }
+.rel { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.rel button { background: none; border: 0; padding: 0; color: var(--link); cursor: pointer; font-size: 1.02rem; text-align: left; }
+.rel button:hover { text-decoration: underline; }
+.rel span { color: var(--muted); font: 400 .75rem var(--font-mono); margin-left: .5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .hit { animation: rise .25s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+<div id="root" class="shell is-home">
+  <header class="top">
+    <button class="logo" id="logo" type="button" aria-label="Faro, voltar ao início">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M25 10.5 39 5v11z" fill="var(--accent)"/>
+        <path d="M15 10.5 1 5v11z" fill="var(--accent)" opacity=".5"/>
+        <path d="M17.2 13h5.6l2.4 21h-10.4z" fill="currentColor"/>
+        <rect x="15.5" y="9" width="9" height="4.2" rx="1" fill="currentColor"/>
+        <path d="M20 3.5 17.6 9h4.8z" fill="currentColor"/>
+        <rect x="12" y="34" width="16" height="2.4" rx="1.2" fill="currentColor"/>
+      </svg>
+      <span>Faro</span>
+    </button>
+    <form class="searchform" id="form" role="search" autocomplete="off">
+      <div class="box">
+        <label class="sr" for="q">Buscar</label>
+        <input id="q" name="q" type="text" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" enterkeyhint="search" placeholder="Pesquise um assunto" spellcheck="false" autocapitalize="off" autocomplete="off">
+        <button class="clear" id="clear" type="button" aria-label="Limpar busca" hidden>×</button>
+        <button class="go" type="submit">Buscar</button>
+      </div>
+      <ul class="sugg" id="sugg" role="listbox" aria-label="Sugestões" hidden></ul>
+    </form>
+  </header>
+
+  <main>
+    <section id="home" class="home">
+      <p class="tagline" id="tagline"></p>
+      <div class="chips" id="examples"></div>
+      <button class="ghost" id="lucky" type="button">Estou com sorte</button>
+      <p class="fine">Aspas buscam a expressão exata. Um hífen antes da palavra a exclui. A tecla / leva o cursor à caixa de busca.</p>
+    </section>
+
+    <section id="results" hidden>
+      <div class="meta">
+        <div class="tabs" id="tabs" role="group" aria-label="Filtrar por categoria"></div>
+        <p class="stats" id="stats" aria-live="polite"></p>
+        <p class="didyou" id="didyou" hidden></p>
+        <p class="partial" id="partial" hidden></p>
+      </div>
+      <div class="layout">
+        <aside class="claude" id="claude" hidden aria-label="Resposta do Faro">
+          <h2>
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 10.5 39 5v11z" fill="var(--accent)"/><path d="M15 10.5 1 5v11z" fill="var(--accent)" opacity=".5"/><path d="M17.2 13h5.6l2.4 21h-10.4z" fill="currentColor"/><rect x="15.5" y="9" width="9" height="4.2" rx="1" fill="currentColor"/></svg>
+            Resposta do Faro
+          </h2>
+          <div class="body" id="claude-body" aria-live="polite"></div>
+          <p class="note">Resposta gerada automaticamente a partir dos artigos do índice e da base de fatos. Pode conter imprecisões.</p>
+        </aside>
+        <div class="col-main">
+          <ol class="hits" id="hits"></ol>
+          <div class="empty" id="empty" hidden></div>
+          <nav class="pager" id="pager" aria-label="Páginas de resultados" hidden></nav>
+        </div>
+      </div>
+      <p class="webnote" id="webnote"></p>
+    </section>
+
+    <article id="reader" class="reader" hidden>
+      <button class="ghost" id="back" type="button">← Voltar</button>
+      <p class="crumb" id="r-crumb" style="margin-top:1.4rem"></p>
+      <h1 id="r-title" tabindex="-1"></h1>
+      <p class="text" id="r-body"></p>
+      <h2>Relacionados</h2>
+      <ul class="rel" id="r-rel"></ul>
+    </article>
+  </main>
+</div>
+<script>
+//#core-start
+const DOCS = [
+  { id: "buracos-negros", c: "Ciência", t: "Buracos negros", x: "Buracos negros são regiões do espaço onde a gravidade é tão intensa que nada, nem a luz, escapa depois de cruzar o horizonte de eventos. Em geral, formam-se quando estrelas muito massivas colapsam no fim da vida. Em 2019, o Event Horizon Telescope divulgou a primeira imagem de um deles, no centro da galáxia M87." },
+  { id: "fotossintese", c: "Ciência", t: "Fotossíntese", x: "Fotossíntese é o processo pelo qual plantas, algas e cianobactérias transformam luz, água e gás carbônico em glicose e oxigênio. Nas plantas ela acontece nos cloroplastos, onde a clorofila absorve principalmente luz vermelha e azul." },
+  { id: "dna", c: "Ciência", t: "DNA", x: "O DNA é a molécula em dupla hélice que guarda as instruções genéticas dos seres vivos. Ele é formado por quatro bases: adenina, timina, citosina e guanina. A estrutura foi descrita em 1953 por Watson e Crick, com apoio decisivo dos dados de raios X de Rosalind Franklin." },
+  { id: "sistema-solar", c: "Ciência", t: "Sistema Solar", x: "O Sistema Solar reúne o Sol e os corpos que o orbitam: oito planetas, planetas anões como Plutão, luas, asteroides e cometas. Ele se formou há cerca de 4,6 bilhões de anos, a partir de uma nuvem de gás e poeira." },
+  { id: "vacinas", c: "Ciência", t: "Vacinas", x: "As vacinas preparam o sistema imunológico para reconhecer um agente infeccioso sem causar a doença. Elas permitiram erradicar a varíola e reduziram muito casos de sarampo e poliomielite. No Brasil, o Programa Nacional de Imunizações foi criado em 1973." },
+  { id: "aquecimento-global", c: "Ciência", t: "Aquecimento global", x: "O aquecimento global é o aumento da temperatura média da Terra, causado principalmente pela queima de combustíveis fósseis, que libera gás carbônico e metano. O Acordo de Paris, de 2015, propõe manter o aumento bem abaixo de 2 graus Celsius." },
+  { id: "eclipse-solar", c: "Ciência", t: "Eclipse solar", x: "Um eclipse solar ocorre quando a Lua passa entre a Terra e o Sol e projeta sua sombra sobre o planeta. Em 1919, a observação de um eclipse em Sobral, no Ceará, ajudou a confirmar a teoria da relatividade de Einstein." },
+
+  { id: "inteligencia-artificial", c: "Tecnologia", t: "Inteligência artificial", x: "Inteligência artificial é o campo da computação que desenvolve sistemas capazes de realizar tarefas associadas à inteligência humana, como reconhecer fala, traduzir idiomas e gerar texto. Os modelos de linguagem aprendem padrões a partir de enormes volumes de texto." },
+  { id: "internet", c: "Tecnologia", t: "Internet", x: "A internet é a rede global de computadores interconectados. Ela nasceu da ARPANET, nos anos 1960, e a World Wide Web foi proposta por Tim Berners-Lee em 1989. No Brasil, a internet comercial chegou em 1995." },
+  { id: "computacao-quantica", c: "Tecnologia", t: "Computação quântica", x: "A computação quântica usa qubits, que podem existir em superposição de estados, para resolver certos problemas mais rápido que os computadores clássicos. O maior desafio é a decoerência, que exige técnicas sofisticadas de correção de erros." },
+  { id: "python", c: "Tecnologia", t: "Linguagem Python", x: "Python é uma linguagem de programação criada por Guido van Rossum e lançada em 1991. Tem sintaxe legível e é muito usada em ciência de dados, automação e inteligência artificial. O nome vem do grupo de humor Monty Python." },
+  { id: "criptografia", c: "Tecnologia", t: "Criptografia", x: "Criptografia é o conjunto de técnicas que transforma informação em dados ilegíveis para quem não possui a chave. Ela protege o HTTPS, os aplicativos de mensagem, as transações bancárias e as carteiras de criptomoedas." },
+  { id: "motores-de-busca", c: "Tecnologia", t: "Motores de busca", x: "Um motor de busca rastreia páginas, constrói um índice invertido e ordena os resultados por relevância. O PageRank, criado por Larry Page e Sergey Brin no fim dos anos 1990, tratava os links entre páginas como votos. Este buscador usa um ranqueamento chamado BM25." },
+
+  { id: "revolucao-industrial", c: "História", t: "Revolução Industrial", x: "A Revolução Industrial começou na Inglaterra, na segunda metade do século XVIII, com a mecanização da produção têxtil e a máquina a vapor. Ela acelerou a urbanização e mudou para sempre as relações de trabalho." },
+  { id: "descobrimento-do-brasil", c: "História", t: "Descobrimento do Brasil", x: "Em 22 de abril de 1500, a frota de Pedro Álvares Cabral chegou ao litoral da atual Bahia. Os povos indígenas já habitavam o território havia milhares de anos." },
+  { id: "independencia-do-brasil", c: "História", t: "Independência do Brasil", x: "A Independência do Brasil foi proclamada por Dom Pedro I em 7 de setembro de 1822, às margens do riacho do Ipiranga, em São Paulo. O país se separou de Portugal e passou a ser um Império." },
+  { id: "segunda-guerra-mundial", c: "História", t: "Segunda Guerra Mundial", x: "A Segunda Guerra Mundial durou de 1939 a 1945 e envolveu a maior parte das nações. Terminou com a rendição da Alemanha em maio e a do Japão em setembro de 1945. A Força Expedicionária Brasileira lutou na Itália." },
+  { id: "egito-antigo", c: "História", t: "Egito Antigo", x: "O Egito Antigo foi uma civilização às margens do Nilo que durou mais de três mil anos. Seus povos ergueram pirâmides, como a de Quéops, em Gizé, e criaram a escrita hieroglífica, decifrada por Champollion a partir da Pedra de Roseta, em 1822." },
+  { id: "muro-de-berlim", c: "História", t: "Queda do Muro de Berlim", x: "O Muro de Berlim caiu em 9 de novembro de 1989 e se tornou o símbolo do fim da Guerra Fria. A Alemanha foi reunificada em 3 de outubro de 1990." },
+
+  { id: "samba", c: "Cultura", t: "Samba", x: "O samba é um gênero musical brasileiro de raízes afro-brasileiras, consolidado no Rio de Janeiro no início do século XX. Pelo Telefone, gravado em 1917, é considerado o primeiro samba registrado em disco. O gênero é a alma do Carnaval." },
+  { id: "machado-de-assis", c: "Cultura", t: "Machado de Assis", x: "Machado de Assis viveu entre 1839 e 1908 e foi o fundador e primeiro presidente da Academia Brasileira de Letras. Escreveu Memórias Póstumas de Brás Cubas, Quincas Borba e Dom Casmurro, obras centrais da literatura em língua portuguesa." },
+  { id: "bossa-nova", c: "Cultura", t: "Bossa nova", x: "A bossa nova surgiu no fim dos anos 1950, no Rio de Janeiro, com João Gilberto, Tom Jobim e Vinicius de Moraes. O disco Chega de Saudade, de 1959, é um marco do estilo, que conquistou público no mundo todo." },
+  { id: "futebol-brasileiro", c: "Cultura", t: "Futebol brasileiro", x: "O Brasil é o único país que disputou todas as Copas do Mundo e é pentacampeão, com títulos em 1958, 1962, 1970, 1994 e 2002. O futebol é uma das marcas mais fortes da identidade cultural brasileira." },
+  { id: "capoeira", c: "Cultura", t: "Capoeira", x: "A capoeira é uma arte brasileira que mistura luta, dança e música, criada por africanos escravizados. A roda de capoeira foi reconhecida pela Unesco como patrimônio cultural imaterial da humanidade em 2014." },
+  { id: "cinema", c: "Cultura", t: "Cinema", x: "A primeira exibição pública de cinema foi feita pelos irmãos Lumière, em Paris, em 28 de dezembro de 1895. No Brasil, Central do Brasil rendeu uma indicação ao Oscar a Fernanda Montenegro em 1999, e Ainda Estou Aqui venceu o Oscar de filme internacional em 2025." },
+
+  { id: "floresta-amazonica", c: "Natureza", t: "Floresta Amazônica", x: "A Floresta Amazônica, ou simplesmente Amazônia, é a maior floresta tropical do planeta, com cerca de 5,5 milhões de quilômetros quadrados distribuídos por nove países. O Brasil guarda a maior parte dela. Abriga uma biodiversidade imensa e influencia o regime de chuvas da América do Sul." },
+  { id: "oceano-atlantico", c: "Natureza", t: "Oceano Atlântico", x: "O Atlântico é o segundo maior oceano do mundo e separa as Américas da Europa e da África. No fundo dele corre a Dorsal Meso-Atlântica, uma cordilheira submarina onde nova crosta oceânica é formada." },
+  { id: "abelhas", c: "Natureza", t: "Abelhas", x: "As abelhas são polinizadoras essenciais, e boa parte das culturas alimentares depende delas em algum grau. O Brasil tem centenas de espécies de abelhas sem ferrão, como a jataí e a uruçu, que produzem mel e polinizam a mata nativa." },
+  { id: "pantanal", c: "Natureza", t: "Pantanal", x: "O Pantanal é a maior planície alagável do planeta e se estende pelo Brasil, pela Bolívia e pelo Paraguai. É o lar da onça-pintada, do jacaré e do tuiuiú. Foi reconhecido como Patrimônio Natural da Humanidade em 2000." },
+  { id: "vulcoes", c: "Natureza", t: "Vulcões", x: "Vulcões são aberturas na crosta terrestre por onde sobem magma, cinzas e gases. A maioria está no Anel de Fogo do Pacífico. A erupção do Vesúvio, em 79 d.C., soterrou Pompeia, e a do Krakatoa, em 1883, foi ouvida a milhares de quilômetros." },
+  { id: "tubaroes", c: "Natureza", t: "Tubarões", x: "Os tubarões são peixes cartilaginosos que existem há mais de 400 milhões de anos, muito antes das primeiras árvores. Vivem em todos os oceanos e têm papel importante no equilíbrio das cadeias alimentares marinhas." },
+
+  { id: "cafe", c: "Cotidiano", t: "Café", x: "O Brasil é o maior produtor e exportador de café do mundo há mais de 150 anos. As duas espécies mais cultivadas são o arábica e o robusta, que no país também é conhecido como conilon." },
+  { id: "sono", c: "Cotidiano", t: "Sono", x: "Adultos precisam, em geral, de 7 a 9 horas de sono por noite. O sono passa por fases leves, profundas e REM, em ciclos de cerca de 90 minutos. Dormir mal afeta a memória, o humor e a saúde do coração." },
+  { id: "xadrez", c: "Cotidiano", t: "Xadrez", x: "O xadrez é um jogo de tabuleiro para dois jogadores, com 64 casas, que surgiu na Índia a partir do chaturanga. Em 1997, o computador Deep Blue venceu o campeão mundial Garry Kasparov em uma partida de seis jogos." }
+];
+
+const SITES = {
+  youtube: { url: "https://www.youtube.com", name: "YouTube", icon: "▶️" },
+  google: { url: "https://www.google.com", name: "Google", icon: "🔍" },
+  wikipedia: { url: "https://pt.wikipedia.org", name: "Wikipédia", icon: "📚" },
+  facebook: { url: "https://www.facebook.com", name: "Facebook", icon: "👤" },
+  instagram: { url: "https://www.instagram.com", name: "Instagram", icon: "📷" },
+  twitter: { url: "https://www.twitter.com", name: "Twitter/X", icon: "🐦" },
+  x: { url: "https://www.x.com", name: "X (Twitter)", icon: "✖️" },
+  tiktok: { url: "https://www.tiktok.com", name: "TikTok", icon: "🎵" },
+  whatsapp: { url: "https://web.whatsapp.com", name: "WhatsApp Web", icon: "💬" },
+  github: { url: "https://www.github.com", name: "GitHub", icon: "🐙" },
+  reddit: { url: "https://www.reddit.com", name: "Reddit", icon: "🤖" },
+  netflix: { url: "https://www.netflix.com", name: "Netflix", icon: "🎬" },
+  spotify: { url: "https://open.spotify.com", name: "Spotify", icon: "🎧" },
+  amazon: { url: "https://www.amazon.com.br", name: "Amazon", icon: "📦" },
+  mercadolivre: { url: "https://www.mercadolivre.com.br", name: "Mercado Livre", icon: "🛒" },
+  globo: { url: "https://www.globo.com", name: "Globo", icon: "📺" },
+  uol: { url: "https://www.uol.com.br", name: "UOL", icon: "📰" },
+  chatgpt: { url: "https://chat.openai.com", name: "ChatGPT", icon: "🤖" },
+  claude: { url: "https://claude.ai", name: "Claude", icon: "🎭" },
+  gmail: { url: "https://mail.google.com", name: "Gmail", icon: "📧" },
+  maps: { url: "https://maps.google.com", name: "Google Maps", icon: "🗺️" },
+  tradutor: { url: "https://translate.google.com", name: "Google Tradutor", icon: "🌐" }
+};
+
+const KB = {
+  "faro": "Um farol é uma torre com uma luz potente no topo, construída em pontos estratégicos da costa ou de ilhas para orientar navegantes. A luz pisca em intervalos regulares, e cada farol tem um padrão único de flashes que permite aos marinheiros identificá-lo no mapa náutico. Os faróis surgiram na Antiguidade — o de Alexandria, do século III a.C., foi uma das Sete Maravilhas do Mundo Antigo. Hoje muitos foram automatizados ou desativados por causa do GPS, mas ainda funcionam como backup e patrimônio histórico.",
+  "farol": "Um farol é uma torre com uma luz potente no topo, construída em pontos estratégicos da costa ou de ilhas para orientar navegantes. A luz pisca em intervalos regulares, e cada farol tem um padrão único de flashes que permite aos marinheiros identificá-lo no mapa náutico. Os faróis surgiram na Antiguidade — o de Alexandria, do século III a.C., foi uma das Sete Maravilhas do Mundo Antigo. Hoje muitos foram automatizados ou desativados por causa do GPS, mas ainda funcionam como backup e patrimônio histórico.",
+  "carro": "Um carro é um veículo motorizado de quatro rodas, movido a combustão interna (gasolina, etanol, diesel) ou a eletricidade. O primeiro automóvel prático foi construído por Karl Benz em 1885. No Brasil, a indústria automobilística se consolidou nos anos 1950, com a chegada de montadoras como Volkswagen e Ford.",
+  "pizza": "A pizza é um disco de massa assada coberto com molho de tomate, queijo e outros ingredientes. Ela nasceu em Nápoles, na Itália, e a versão margherita foi criada em 1889 em homenagem à rainha Margherita. A pizza chegou ao Brasil com imigrantes italianos no fim do século XIX e é hoje um dos pratos mais populares do país.",
+  "cachorro": "O cachorro, ou cão, é um mamífero doméstico da família dos canídeos, descendente do lobo-cinzento. A domesticação começou há pelo menos 15 mil anos. Existem mais de 340 raças reconhecidas no mundo, com grande variedade de tamanho, pelagem e temperamento. No Brasil, estima-se que haja mais de 50 milhões de cães.",
+  "gato": "O gato doméstico é um felino da espécie Felis catus, domesticado no Oriente Próximo há cerca de 10 mil anos, provavelmente atraído por roedores em volta das primeiras plantações. Tem audição apurada, visão noturna excelente e hábitos crepusculares. No Brasil, é o segundo animal de estimação mais comum, atrás apenas dos cães.",
+  "água": "A água é uma molécula formada por dois átomos de hidrogênio e um de oxigênio (H2O). É a única substância comum que existe naturalmente nos três estados físicos na Terra. Cobre cerca de 71% da superfície do planeta, mas só 2,5% é água doce — e a maior parte está congelada.",
+  "sol": "O Sol é a estrela central do Sistema Solar, uma esfera de plasma com cerca de 1,4 milhão de quilômetros de diâmetro. Ele produz energia por fusão nuclear, transformando hidrogênio em hélio. Tem cerca de 4,6 bilhões de anos e deve durar mais uns 5 bilhões antes de virar uma gigante vermelha.",
+  "lua": "A Lua é o único satélite natural da Terra, com cerca de 3.474 quilômetros de diâmetro. Formou-se há cerca de 4,5 bilhões de anos, provavelmente a partir de detritos de uma colisão entre a Terra e um corpo do tamanho de Marte. Sua gravidade causa as marés e estabiliza o eixo de rotação terrestre.",
+  "brasil": "O Brasil é o maior país da América do Sul, com 8,5 milhões de quilômetros quadrados e cerca de 203 milhões de habitantes. É uma república federativa presidencialista com 26 estados e o Distrito Federal. Foi colônia de Portugal até 1822, quando proclamou sua independência.",
+  "portugal": "Portugal é um país europeu na Península Ibérica, com cerca de 10 milhões de habitantes e capital em Lisboa. Foi uma das maiores potências marítimas dos séculos XV e XVI, com colônias na América, África e Ásia. O Brasil foi colônia portuguesa de 1500 a 1822.",
+  "japão": "O Japão é um país insular do leste asiático, formado por quatro ilhas principais e milhares de menores. Tem cerca de 125 milhões de habitantes e capital em Tóquio. É a terceira maior economia do mundo e uma das culturas mais influentes do planeta, do sushi ao anime.",
+  "japao": "O Japão é um país insular do leste asiático, formado por quatro ilhas principais e milhares de menores. Tem cerca de 125 milhões de habitantes e capital em Tóquio. É a terceira maior economia do mundo e uma das culturas mais influentes do planeta, do sushi ao anime.",
+  "estados unidos": "Os Estados Unidos são uma república federal de 50 estados, localizada na América do Norte, com cerca de 335 milhões de habitantes. Tornaram-se independentes do Reino Unido em 1776. São a maior economia do mundo e uma das principais potências militares e culturais.",
+  "eua": "Os Estados Unidos são uma república federal de 50 estados, localizada na América do Norte, com cerca de 335 milhões de habitantes. Tornaram-se independentes do Reino Unido em 1776. São a maior economia do mundo e uma das principais potências militares e culturais.",
+  "china": "A China é um país do leste asiático com cerca de 1,4 bilhão de habitantes, o mais populoso do mundo até 2023. É uma república socialista comandada pelo Partido Comunista desde 1949. Tem uma das civilizações mais antigas do planeta, com mais de 4 mil anos de história escrita.",
+  "computador": "Um computador é uma máquina que processa dados seguindo instruções programadas. O primeiro computador eletrônico de propósito geral foi o ENIAC, de 1945. Hoje os computadores vão de smartphones a supercomputadores que fazem quadrilhões de operações por segundo.",
+  "celular": "O celular é um telefone móvel que se conecta a uma rede de torres de rádio. O primeiro protótipo prático foi da Motorola, em 1973, e o primeiro smartphone com tela sensível ao toque foi o iPhone, em 2007. No Brasil, há mais linhas de celular do que habitantes.",
+  "smartphone": "O smartphone é um celular com tela sensível ao toque, sistema operacional completo e capacidade de instalar aplicativos. O iPhone, de 2007, popularizou o formato. Hoje os dois sistemas dominantes são Android e iOS.",
+  "livro": "Um livro é uma obra escrita, geralmente impressa em páginas encadernadas. A imprensa de tipos móveis foi inventada por Gutenberg por volta de 1450. No Brasil, o primeiro livro impresso foi de 1747, e o país tem uma das maiores indústrias editoriais da América Latina.",
+  "musica": "A música é uma forma de arte que organiza sons no tempo, combinando melodia, harmonia e ritmo. Existe em todas as culturas humanas conhecidas, com registros de instrumentos de mais de 40 mil anos. No Brasil, gêneros como samba, bossa nova, forró e funk são reconhecidos mundialmente.",
+  "música": "A música é uma forma de arte que organiza sons no tempo, combinando melodia, harmonia e ritmo. Existe em todas as culturas humanas conhecidas, com registros de instrumentos de mais de 40 mil anos. No Brasil, gêneros como samba, bossa nova, forró e funk são reconhecidos mundialmente.",
+  "amor": "O amor é um conjunto de sentimentos e comportamentos que envolvem afeto, cuidado, atração e vínculo. A ciência estuda o amor em três componentes: paixão (desejo), intimidade (conexão) e compromisso (decisão de manter). A neurociência mostra que ele ativa o sistema de recompensa do cérebro, com liberação de dopamina e ocitocina.",
+  "felicidade": "A felicidade é um estado emocional positivo, geralmente associado a bem-estar, satisfação com a vida e ausência de sofrimento intenso. Estudos de psicologia positiva mostram que relações sociais, propósito e saúde contribuem mais para a felicidade do que dinheiro, acima de um certo nível de renda.",
+  "sonho": "Sonho é a experiência de imagens, sons e sensações durante o sono, principalmente na fase REM. A ciência ainda não sabe exatamente por que sonhamos, mas hipóteses envolvem consolidação de memória, processamento emocional e ensaio de situações. Um adulto tem, em média, de 4 a 6 sonhos por noite.",
+  "tempo": "O tempo é uma dimensão física que mede a sucessão de eventos. Na física clássica, é absoluto; na relatividade de Einstein, é relativo e depende do observador. A unidade base do SI é o segundo, definido pela vibração do átomo de césio-133.",
+  "dinheiro": "O dinheiro é qualquer item aceito como meio de troca, unidade de conta e reserva de valor. Surgiu como mercadoria (sal, gado, conchas) e evoluiu para moedas, cédulas e, hoje, dinheiro digital. No Brasil, o real foi adotado em 1994, no Plano Real.",
+  "escola": "A escola é uma instituição dedicada ao ensino formal. As primeiras escolas ocidentais surgiram na Grécia Antiga, com Sócrates e Platão. No Brasil, a educação básica é obrigatória dos 4 aos 17 anos, dividida em educação infantil, fundamental e médio.",
+  "trabalho": "O trabalho é a atividade humana que transforma a natureza e produz bens ou serviços. A noção moderna de emprego assalariado surgiu com a Revolução Industrial. No Brasil, a CLT (Consolidação das Leis do Trabalho) foi criada em 1943 e regula a maioria dos contratos.",
+  "saúde": "Saúde, segundo a OMS, é um estado de completo bem-estar físico, mental e social, e não apenas a ausência de doença. No Brasil, o SUS (Sistema Único de Saúde) foi criado pela Constituição de 1988 e atende milhões de pessoas gratuitamente.",
+  "saude": "Saúde, segundo a OMS, é um estado de completo bem-estar físico, mental e social, e não apenas a ausência de doença. No Brasil, o SUS (Sistema Único de Saúde) foi criado pela Constituição de 1988 e atende milhões de pessoas gratuitamente.",
+  "esporte": "Esporte é uma atividade física competitiva, com regras definidas. Existem esportes de bola, de combate, de precisão, de marca e muitos outros. O futebol é o mais popular do mundo, com cerca de 4 bilhões de fãs. No Brasil, o esporte é reconhecido constitucionalmente como direito de todos.",
+  "futebol": "O futebol é um esporte coletivo disputado por dois times de 11 jogadores, com o objetivo de marcar gols. As regras modernas foram codificadas na Inglaterra em 1863. O Brasil é o maior campeão mundial, com cinco títulos, e o futebol é uma das marcas mais fortes da identidade cultural brasileira.",
+  "guerra": "Guerra é um conflito armado organizado entre Estados, grupos ou nações. As causas costumam envolver disputas territoriais, recursos, ideologias ou poder. O direito internacional, com a Convenção de Genebra, tenta limitar os horrores da guerra e proteger civis.",
+  "paz": "Paz é a ausência de guerra ou conflito armado, mas também pode significar harmonia social e equilíbrio interior. A ONU foi criada em 1945 com o objetivo de manter a paz mundial. O Dia Internacional da Paz é celebrado em 21 de setembro.",
+  "deus": "Deus é, nas religiões monoteístas, o ser supremo criador do universo. As três principais religiões monoteístas — judaísmo, cristianismo e islamismo — têm cerca de 4 bilhões de seguidores no mundo. A palavra vem do latim 'deus', ligada à ideia de divindade.",
+  "religião": "Religião é um sistema de crenças, rituais e valores que conecta o ser humano ao sagrado. Existem milhares de religiões no mundo, com tradições como cristianismo, islamismo, hinduísmo, budismo e religiões indígenas. O Brasil é um país de grande diversidade religiosa, com o catolicismo como maior tradição, mas com forte presença de evangélicos, espíritas e religiões afro-brasileiras.",
+  "religiao": "Religião é um sistema de crenças, rituais e valores que conecta o ser humano ao sagrado. Existem milhares de religiões no mundo, com tradições como cristianismo, islamismo, hinduísmo, budismo e religiões indígenas. O Brasil é um país de grande diversidade religiosa, com o catolicismo como maior tradição, mas com forte presença de evangélicos, espíritas e religiões afro-brasileiras.",
+  "família": "Família é o grupo de pessoas ligadas por parentesco, casamento ou afeto. Existem vários modelos: nuclear, monoparental, homoafetiva, extensa. No Brasil, a Constituição de 1988 reconhece a família como base da sociedade e garante proteção especial a crianças e adolescentes.",
+  "familia": "Família é o grupo de pessoas ligadas por parentesco, casamento ou afeto. Existem vários modelos: nuclear, monoparental, homoafetiva, extensa. No Brasil, a Constituição de 1988 reconhece a família como base da sociedade e garante proteção especial a crianças e adolescentes.",
+  "amizade": "Amizade é uma relação afetiva entre pessoas que não são necessariamente parentes, baseada em confiança, reciprocidade e afinidade. Estudos mostram que amizades fortes melhoram a saúde mental, reduzem o estresse e aumentam a longevidade. Amigos verdadeiros são aqueles com quem você pode contar em momentos difíceis.",
+  "feliz": "Felicidade é um estado emocional positivo, geralmente associado a bem-estar, satisfação com a vida e ausência de sofrimento intenso. Estudos de psicologia positiva mostram que relações sociais, propósito e saúde contribuem mais para a felicidade do que dinheiro, acima de um certo nível de renda.",
+  "triste": "Tristeza é uma emoção básica, caracterizada por sensação de perda, desânimo e vontade de chorar. É uma emoção normal e adaptativa, que ajuda a processar perdas e a buscar apoio social. Quando persiste por semanas e atrapalha o dia a dia, pode ser sinal de depressão, e é importante buscar ajuda profissional.",
+  "raiva": "Raiva é uma emoção básica que surge diante de uma ameaça, injustiça ou frustração. Ela prepara o corpo para lutar ou fugir, com aumento de batimentos e tensão muscular. A raiva pode ser saudável quando bem canalizada, mas se torna problema quando leva a agressão ou se acumula sem expressão.",
+  "medo": "Medo é uma emoção básica que surge diante de um perigo real ou imaginado. Ele ativa o sistema de luta ou fuga, com liberação de adrenalina e cortisol. Fobias são medos intensos e persistentes de objetos ou situações específicas. O medo é adaptativo quando protege, mas pode ser debilitante quando desproporcional.",
+  "ansiedade": "Ansiedade é uma emoção caracterizada por preocupação, tensão e expectativa de perigo futuro. É normal em situações como provas ou entrevistas, mas vira transtorno quando persiste, é desproporcional e atrapalha a vida. O transtorno de ansiedade é um dos mais comuns no mundo, e o tratamento inclui terapia e, às vezes, medicação.",
+  "depressão": "Depressão é um transtorno mental caracterizado por tristeza persistente, perda de interesse, alterações de sono e apetite, e desânimo por pelo menos duas semanas. Atinge mais de 300 milhões de pessoas no mundo, segundo a OMS. Tem tratamento, com terapia e, em alguns casos, medicação. Buscar ajuda é fundamental.",
+  "depressao": "Depressão é um transtorno mental caracterizado por tristeza persistente, perda de interesse, alterações de sono e apetite, e desânimo por pelo menos duas semanas. Atinge mais de 300 milhões de pessoas no mundo, segundo a OMS. Tem tratamento, com terapia e, em alguns casos, medicação. Buscar ajuda é fundamental.",
+  "cérebro": "O cérebro é o órgão central do sistema nervoso, responsável por pensamento, memória, emoções, movimento e regulação do corpo. Tem cerca de 86 bilhões de neurônios e consome 20% da energia do corpo. É o órgão mais complexo conhecido, e ainda há muito que a ciência não entende sobre ele.",
+  "cerebro": "O cérebro é o órgão central do sistema nervoso, responsável por pensamento, memória, emoções, movimento e regulação do corpo. Tem cerca de 86 bilhões de neurônios e consome 20% da energia do corpo. É o órgão mais complexo conhecido, e ainda há muito que a ciência não entende sobre ele.",
+  "coração": "O coração é um órgão muscular que bombeia sangue para todo o corpo. Em um adulto, bate cerca de 60 a 100 vezes por minuto em repouso, bombeando cerca de 5 litros de sangue por minuto. É dividido em quatro câmaras e tem seu próprio sistema elétrico, o que permite que continue batendo mesmo fora do corpo por algum tempo.",
+  "coracao": "O coração é um órgão muscular que bombeia sangue para todo o corpo. Em um adulto, bate cerca de 60 a 100 vezes por minuto em repouso, bombeando cerca de 5 litros de sangue por minuto. É dividido em quatro câmaras e tem seu próprio sistema elétrico, o que permite que continue batendo mesmo fora do corpo por algum tempo.",
+  "sangue": "O sangue é um tecido líquido que circula pelo corpo, formado por plasma, glóbulos vermelhos, glóbulos brancos e plaquetas. Transporta oxigênio, nutrientes e hormônios, e remove gás carbônico e resíduos. Um adulto tem cerca de 5 litros de sangue. Existem quatro tipos principais: A, B, AB e O, além do fator Rh.",
+  "oxigênio": "O oxigênio é um elemento químico de símbolo O e número atômico 8. É essencial para a respiração da maioria dos seres vivos e forma cerca de 21% da atmosfera terrestre. Foi descoberto por Carl Wilhelm Scheele e Joseph Priestley no século XVIII, e nomeado por Lavoisier.",
+  "oxigenio": "O oxigênio é um elemento químico de símbolo O e número atômico 8. É essencial para a respiração da maioria dos seres vivos e forma cerca de 21% da atmosfera terrestre. Foi descoberto por Carl Wilhelm Scheele e Joseph Priestley no século XVIII, e nomeado por Lavoisier.",
+  "hidrogênio": "O hidrogênio é o elemento químico mais leve e mais abundante do universo, com símbolo H e número atômico 1. Forma cerca de 75% da massa dos elementos do universo. É usado como combustível em foguetes e, no futuro, pode ser uma fonte de energia limpa.",
+  "hidrogenio": "O hidrogênio é o elemento químico mais leve e mais abundante do universo, com símbolo H e número atômico 1. Forma cerca de 75% da massa dos elementos do universo. É usado como combustível em foguetes e, no futuro, pode ser uma fonte de energia limpa."
+};
+
+const CHAT = [
+  { re: /^(oi|ol[aá]|e a[ií]|opa|hey|hello|hi)\b/i, r: "Oi! Sou o Faro, um buscador com uma mini IA local. Posso responder perguntas sobre os artigos do índice, contar fatos da base de conhecimento geral ou te levar a sites oficiais. O que você quer saber?" },
+  { re: /^(bom dia|boa tarde|boa noite)\b/i, r: "Olá! Sou o Faro. Posso buscar nos meus artigos, responder perguntas rápidas ou te levar a sites oficiais. Como posso ajudar?" },
+  { re: /^(tudo bem|como vai|como (voc[eê]|vc) (est[aá]|ta))\b/i, r: "Tudo ótimo, obrigado! Pronto para ajudar. Pergunte o que quiser — posso buscar nos meus artigos, responder fatos gerais ou te levar a um site oficial." },
+  { re: /^(quem (é|e) (voc[eê]|vc)|o que (voc[eê]|vc) (é|e)|seu nome|qual (é|e) seu nome)/i, r: "Sou o Faro, um buscador didático criado para mostrar como funciona um motor de busca por dentro. Tenho um índice de artigos, uma mini IA local que responde perguntas e atalhos para sites oficiais. Não sou uma IA de propósito geral como o Claude ou o ChatGPT — meu conhecimento é limitado ao meu índice e à minha base de fatos." },
+  { re: /^(obrigad[oa]|valeu|brigad[oa]|thanks|vlw)\b/i, r: "De nada! Se quiser explorar mais, é só perguntar." },
+  { re: /^(tchau|at[eé] (mais|logo)|flw|falou|bye)\b/i, r: "Até mais! Volte sempre que quiser buscar algo." },
+  { re: /^(o que (voc[eê]|vc) (sabe|pode fazer)|como (voc[eê]|vc) funciona|me ajuda|help|ajuda)\b/i, r: "Posso fazer três coisas: (1) buscar nos 36 artigos do meu índice; (2) responder perguntas com fatos da minha base de conhecimento geral, mesmo quando não há artigo; (3) te levar a sites oficiais (YouTube, Google, Wikipédia, etc.). Se eu não souber algo, digo com honestidade." },
+  { re: /^(voc[eê] (é|e) (uma|um) (ia|intelig[eê]ncia artificial)|voc[eê] (é|e) (um )?(rob[oô]|bot))\b/i, r: "Sou uma mini IA local, feita em JavaScript, que roda inteiramente no seu navegador. Não tenho acesso à internet nem a modelos de linguagem grandes — só uso o índice de artigos e a base de fatos embutida no código. Por isso sou limitado: se a resposta não estiver aqui, digo que não sei." },
+  { re: /^(teste|testando|test)\b/i, r: "Teste recebido! Estou funcionando. Pode perguntar algo de verdade agora." }
+];
+
+const norm = s => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+const STOP = new Set("de a o e do da dos das em no na nos nas um uma para com que os as por se foi como qual quais quem sao ao ou".split(" "));
+function stem(w) {
+  if (/^\d+$/.test(w)) return w;
+  if (w.length > 5 && w.endsWith("coes")) return w.slice(0, -4) + "cao";
+  if (w.length > 4 && w.endsWith("oes")) return w.slice(0, -3) + "ao";
+  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
+  return w;
+}
+function toks(text) {
+  const out = [];
+  for (const m of text.matchAll(/[\p{L}\p{N}]+/gu)) {
+    const n = norm(m[0]);
+    out.push({ raw: m[0], n, s: stem(n), i: m.index });
+  }
+  return out;
+}
+
+function findSite(q) {
+  const key = norm(q.trim()).replace(/[^a-z0-9]/g, "");
+  return SITES[key] || null;
+}
+
+function extractTopic(q) {
+  let t = q.toLowerCase().trim();
+  t = t.replace(/^(o que (é|sao|são|foi|foram)|que (é|sao|são|foi|foram)|quem (é|foi|e|sao|são)|quando (foi|é|e|caiu|aconteceu|surgiu|começou|terminou)|onde (é|fica|foi|e|esta|está)|como (funciona|funcionam|é|e|surgiu|nasceu|acontece|se faz|faz)|por que|porque|porquê|pq|defina|definição|explique|me fala sobre|me fale sobre|fale sobre|fala sobre|o que s[aã]o|o que [eé])\s+/i, "");
+  t = t.replace(/[?!.]+$/g, "").trim();
+  t = t.replace(/^(os|as|o|a|um|uma|uns|umas)\s+/i, "").trim();
+  const words = t.split(/\s+/).map(w => {
+    if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
+    return w;
+  });
+  return words.join(" ").trim();
+}
+
+function lookupKB(q) {
+  const topic = extractTopic(q);
+  if (!topic) return null;
+  if (KB[topic]) return KB[topic];
+  const noAccent = norm(topic);
+  if (KB[noAccent]) return KB[noAccent];
+  for (const k of Object.keys(KB)) {
+    if (norm(k) === noAccent) return KB[k];
+    if (norm(k) + "s" === noAccent || norm(k) === noAccent + "s") return KB[k];
+  }
+  for (const k of Object.keys(KB)) {
+    const nk = norm(k);
+    if (noAccent.length >= 3 && (noAccent.includes(nk) || nk.includes(noAccent))) {
+      if (nk.length >= 3) return KB[k];
+    }
+  }
+  return null;
+}
+
+function honestFallback(q, hits) {
+  const topic = extractTopic(q);
+  if (hits.length) {
+    const titles = hits.slice(0, 3).map(h => h.d.t);
+    return "Encontrei estes artigos que podem ajudar: " + titles.join(", ") + ". Toque em um deles para ler mais. Se sua pergunta for sobre algo fora do meu índice, tente a busca na web aberta logo abaixo.";
+  }
+  if (topic.length >= 2) {
+    return "Não encontrei nada sobre \"" + topic + "\" no meu índice nem na minha base de fatos. Meu conhecimento é limitado a " + DOCS.length + " artigos e uma base de fatos gerais. Para pesquisar na web inteira, use os links do Google ou DuckDuckGo logo abaixo.";
+  }
+  return "Não consegui entender a pergunta. Tente reformular, por exemplo: \"o que é fotossíntese\" ou \"quem foi Machado de Assis\".";
+}
+function generateLocalAnswer(q, hits) {
+  const lowerQ = q.toLowerCase().trim();
+
+  for (const c of CHAT) {
+    if (c.re.test(lowerQ)) return c.r;
+  }
+
+  const kb = lookupKB(q);
+  if (kb) {
+    if (hits.length && hits[0].score > 1) {
+      return kb + "\n\nNo meu índice de artigos, veja também: " + hits[0].d.t + ".";
+    }
+    return kb;
+  }
+
+  if (hits.length) {
+    const top = hits[0].d;
+    const others = hits.slice(1, 3).map(h => h.d);
+    const isWhatIs = /^(o que (é|sao|são)|que é|quem (foi|é|e)|defina|definição|explique)/.test(lowerQ);
+    const isWhen = /^(quando|em que ano|que ano|que dia)/.test(lowerQ);
+    const isWhere = /^(onde|em que lugar|em que local)/.test(lowerQ);
+    const isWho = /^(quem)/.test(lowerQ);
+    const isHow = /^(como|de que forma)/.test(lowerQ);
+    const isWhy = /^(por que|porque|porquê|pq)/.test(lowerQ);
+
+    let answer = "";
+    const sents = sentences(top.x);
+    const qTokens = toks(q).filter(t => !STOP.has(t.n));
+    const qStems = new Set(qTokens.map(t => t.s));
+
+    const scored = sents.map((s, i) => {
+      const st = toks(s);
+      const match = st.filter(t => qStems.has(t.s)).length;
+      const bonus = i === 0 ? 2 : 0;
+      return { s, i, score: match + bonus };
+    }).sort((a, b) => b.score - a.score);
+
+    if (isWhatIs || isWho) {
+      answer = top.x.split(/(?<=[.!?])\s+/)[0];
+      if (others.length) answer += " Você também pode se interessar por " + others.map(o => o.t).join(" e ") + ".";
+    } else if (isWhen) {
+      const dateSents = sents.filter(s => /\d{3,4}/.test(s));
+      answer = dateSents.length ? dateSents.slice(0, 2).join(" ") : top.x.split(/(?<=[.!?])\s+/)[0];
+    } else if (isWhere) {
+      answer = scored.slice(0, 2).map(x => x.s).join(" ");
+    } else if (isHow) {
+      const procSents = sents.filter(s => /(processo|através|por meio|consiste|funciona|acontece)/i.test(s));
+      answer = procSents.length ? procSents.slice(0, 2).join(" ") : top.x.split(/(?<=[.!?])\s+/)[0];
+    } else if (isWhy) {
+      const causeSents = sents.filter(s => /(porque|causa|devido|por causa|resulta|leva a|provoca)/i.test(s));
+      answer = causeSents.length ? causeSents.slice(0, 2).join(" ") : top.x.split(/(?<=[.!?])\s+/)[0];
+    } else {
+      answer = top.x.split(/(?<=[.!?])\s+/)[0];
+      if (scored[0] && scored[0].i !== 0) answer += " " + scored[0].s;
+    }
+
+    if (others.length && answer.length < 280) {
+      answer += " Veja também: " + others.map(o => o.t).join(", ") + ".";
+    }
+    return answer;
+  }
+
+  return honestFallback(q, hits);
+}
+
+const N = DOCS.length;
+const vocab = new Map();
+const display = new Map();
+let totalLen = 0;
+DOCS.forEach((d, di) => {
+  const tt = toks(d.t), bt = toks(d.x);
+  d.flat = " " + tt.concat(bt).map(k => k.n).join(" ") + " ";
+  const tf = new Map();
+  let len = 0;
+  const add = (k, w) => {
+    if (STOP.has(k.n)) return;
+    tf.set(k.s, (tf.get(k.s) || 0) + w);
+    len += w;
+    if (!display.has(k.s)) display.set(k.s, k.raw.toLowerCase());
+  };
+  tt.forEach(k => add(k, 3));
+  bt.forEach(k => add(k, 1));
+  d.tf = tf; d.len = len; totalLen += len;
+  tf.forEach((v, s) => {
+    if (!vocab.has(s)) vocab.set(s, new Map());
+    vocab.get(s).set(di, v);
+  });
+});
+const avgLen = totalLen / N;
+const idfCache = new Map();
+function idf(s) {
+  if (!idfCache.has(s)) {
+    const df = vocab.get(s).size;
+    idfCache.set(s, Math.log(1 + (N - df + 0.5) / (df + 0.5)));
+  }
+  return idfCache.get(s);
+}
+const K1 = 1.4, B = 0.75;
+function bm25(s, di) {
+  const tf = vocab.get(s).get(di);
+  if (!tf) return 0;
+  return idf(s) * tf * (K1 + 1) / (tf + K1 * (1 - B + B * DOCS[di].len / avgLen));
+}
+
+function parse(q) {
+  const phrases = [];
+  const rest = q.replace(/"([^"]+)"/g, (_, p) => { phrases.push(toks(p).map(t => t.n).join(" ")); return " "; });
+  const terms = [], neg = [];
+  rest.split(/\s+/).filter(Boolean).forEach(w => {
+    if (w.length > 1 && w[0] === "-") toks(w).forEach(t => neg.push(t.s));
+    else toks(w).forEach(t => { if (!STOP.has(t.n)) terms.push(t); });
+  });
+  (q.match(/"([^"]+)"/g) || []).forEach(p => toks(p).forEach(t => { if (!STOP.has(t.n)) terms.push(t); }));
+  return { terms, neg, phrases: phrases.filter(Boolean) };
+}
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function fixTerm(t) {
+  const w = t.s;
+  if (w.length < 4) return null;
+  const max = w.length > 7 ? 2 : 1;
+  let best = null, bd = 99;
+  for (const k of vocab.keys()) {
+    if (Math.abs(k.length - w.length) > max) continue;
+    const d = lev(w, k);
+    if (d < bd) { bd = d; best = k; }
+  }
+  return bd <= max ? best : null;
+}
+function search(q) {
+  const P = parse(q);
+  const res = { hits: [], partial: false, matched: new Set(), fix: null, P };
+  if (!P.terms.length) return res;
+  const sets = P.terms.map((t, k) => {
+    const m = new Map();
+    if (vocab.has(t.s)) m.set(t.s, 1);
+    if (k === P.terms.length - 1 && t.n.length >= 3) {
+      for (const s of vocab.keys()) if (s !== t.s && s.startsWith(t.n)) m.set(s, 0.6);
+    }
+    return m;
+  });
+  sets.forEach(m => m.forEach((_, s) => res.matched.add(s)));
+  const fixes = new Map();
+  P.terms.forEach((t, k) => {
+    if (!sets[k].size) {
+      const f = fixTerm(t);
+      if (f) fixes.set(t.n, display.get(f));
+    }
+  });
+  if (fixes.size) {
+    const fixed = q.replace(/[\p{L}\p{N}]+/gu, w => fixes.get(norm(w)) || w);
+    if (fixed !== q) res.fix = fixed;
+  }
+  const normQ = norm(q).trim();
+  const rows = [];
+  DOCS.forEach((d, di) => {
+    if (P.neg.some(s => d.tf.has(s))) return;
+    if (P.phrases.some(p => !d.flat.includes(" " + p + " "))) return;
+    let all = true, any = false, score = 0;
+    for (const m of sets) {
+      let ts = 0;
+      m.forEach((w, s) => { ts += w * bm25(s, di); });
+      if (ts > 0) { any = true; score += ts; } else all = false;
+    }
+    if (norm(d.t) === normQ) score += 3;
+    rows.push({ d, di, score, all, any });
+  });
+  let hits = rows.filter(r => r.all);
+  if (!hits.length) { hits = rows.filter(r => r.any); res.partial = hits.length > 0; }
+  hits.sort((a, b) => b.score - a.score || a.d.t.localeCompare(b.d.t, "pt"));
+  res.hits = hits;
+  return res;
+}
+function sentences(text) {
+  return (text.match(/[^.!?]+[.!?]+(\s+|$)/g) || [text]).map(s => s.trim());
+}
+function snippet(d, set) {
+  const ss = sentences(d.x);
+  let best = 0, bs = -1;
+  ss.forEach((s, i) => {
+    const c = toks(s).filter(t => set.has(t.s)).length;
+    if (c > bs) { bs = c; best = i; }
+  });
+  let out = ss[best];
+  if (out.length < 120 && ss[best + 1]) out += " " + ss[best + 1];
+  if (out.length > 260) out = out.slice(0, 260).replace(/\s+\S*$/, "") + "…";
+  return out;
+}
+function suggest(v) {
+  const q = norm(v.trim());
+  if (!q) return [];
+  const out = [], seen = new Set();
+  const push = (text, cat) => { const k = norm(text); if (!seen.has(k)) { seen.add(k); out.push({ text, cat }); } };
+
+  const site = findSite(v);
+  if (site) push(site.name, site.icon + " site oficial");
+
+  const topic = extractTopic(v);
+  if (topic && (KB[topic] || KB[norm(topic)])) push(topic, "base de fatos");
+
+  DOCS.forEach(d => { if (norm(d.t).startsWith(q)) push(d.t, d.c); });
+  const lm = v.match(/[\p{L}\p{N}]+$/u);
+  if (lm && lm[0].length >= 2) {
+    const lt = norm(lm[0]), head = v.slice(0, v.length - lm[0].length), c = [];
+    for (const [s, w] of display) {
+      const dn = norm(w);
+      if (dn.startsWith(lt) && dn !== lt && !STOP.has(dn)) c.push([w, vocab.get(s).size]);
+    }
+    c.sort((a, b) => b[1] - a[1] || a[0].length - b[0].length);
+    c.slice(0, 4).forEach(([w]) => push(head + w));
+  }
+  DOCS.forEach(d => { const nt = norm(d.t); if (nt.includes(q) && !nt.startsWith(q)) push(d.t, d.c); });
+  return out.slice(0, 8);
+}
+function related(di) {
+  const d = DOCS[di], rows = [];
+  DOCS.forEach((o, oi) => {
+    if (oi === di) return;
+    let sc = 0;
+    d.tf.forEach((_, s) => { if (o.tf.has(s)) sc += idf(s); });
+    if (sc > 0) rows.push({ d: o, sc: sc / Math.sqrt(o.len) * (o.c === d.c ? 1.6 : 1) });
+  });
+  return rows.sort((a, b) => b.sc - a.sc).slice(0, 3).map(r => r.d);
+}
+
+const $ = id => document.getElementById(id);
+const root = $("root"), input = $("q"), form = $("form"), sugg = $("sugg");
+const PER = 6;
+const st = { q: "", cat: "Tudo", page: 1, res: null, view: "home", back: "home" };
+
+function store(get, v) {
+  try { return get ? JSON.parse(localStorage.getItem("faro-recent") || "[]") : localStorage.setItem("faro-recent", JSON.stringify(v)); } catch (e) { return get ? [] : null; }
+}
+function remember(q) {
+  const r = store(true).filter(x => x !== q);
+  r.unshift(q);
+  store(false, r.slice(0, 5));
+}
+
+$("tagline").textContent = N + " artigos sobre ciência, tecnologia, história, cultura e natureza, indexados em " + vocab.size + " termos.";
+
+["buracos negros", "samba", "amazônia", "motores de busca", "youtube", "o que é um farol", "pizza"].forEach(e => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = e;
+  b.addEventListener("click", () => go(e));
+  $("examples").append(b);
+});
+
+function setView(v) {
+  st.view = v;
+  root.classList.toggle("is-home", v === "home");
+  $("home").hidden = v !== "home";
+  $("results").hidden = v !== "results";
+  $("reader").hidden = v !== "doc";
+}
+
+function hl(el, text, set) {
+  let last = 0;
+  for (const m of text.matchAll(/[\p{L}\p{N}]+/gu)) {
+    if (!set.has(stem(norm(m[0])))) continue;
+    if (m.index > last) el.append(text.slice(last, m.index));
+    const mk = document.createElement("mark");
+    mk.textContent = m[0];
+    el.append(mk);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) el.append(text.slice(last));
+}
+
+function go(q) {
+  q = q.trim();
+  if (!q) return;
+  input.value = q;
+  syncClear();
+  closeSugg();
+  input.blur();
+
+  const site = findSite(q);
+  if (site) {
+    remember(q);
+    setView("results");
+    renderSiteRedirect(q, site);
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  const t0 = performance.now();
+  const res = search(q);
+  res.ms = performance.now() - t0;
+  st.q = q; st.cat = "Tudo"; st.page = 1; st.res = res;
+  remember(q);
+  setView("results");
+  renderResults();
+  showAnswer(generateLocalAnswer(q, res.hits));
+  window.scrollTo(0, 0);
+}
+
+function renderSiteRedirect(q, site) {
+  st.q = q;
+  st.res = { hits: [], partial: false, matched: new Set(), fix: null, P: { terms: [], neg: [], phrases: [] } };
+
+  $("tabs").hidden = true;
+  $("tabs").replaceChildren();
+  $("stats").textContent = "Navegação direta";
+  $("didyou").hidden = true;
+  $("partial").hidden = true;
+  $("pager").hidden = true;
+  $("empty").hidden = true;
+
+  $("claude").hidden = false;
+  const body = $("claude-body");
+  body.classList.remove("loading");
+  body.replaceChildren();
+  const p1 = document.createElement("p");
+  p1.innerHTML = "Você pesquisou por <strong>" + q + "</strong>. O site oficial do " + site.name + " é:";
+  const p2 = document.createElement("p");
+  p2.style.cssText = "margin-top:1rem;font-size:1.1rem;";
+  const a = document.createElement("a");
+  a.href = site.url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.textContent = site.icon + " " + site.name + " → " + site.url;
+  a.style.cssText = "color:var(--link);font-weight:600;word-break:break-all;";
+  p2.append(a);
+  const p3 = document.createElement("p");
+  p3.style.cssText = "margin-top:1rem;font-size:.9rem;color:var(--muted);";
+  p3.textContent = "Clique no link acima para abrir o site oficial em uma nova aba.";
+  body.append(p1, p2, p3);
+
+  const ol = $("hits");
+  ol.replaceChildren();
+  const li = document.createElement("li");
+  li.className = "hit";
+  li.style.cssText = "text-align:center;padding:2rem 1rem;";
+  const h3 = document.createElement("h3");
+  h3.style.fontSize = "1.6rem";
+  const b = document.createElement("a");
+  b.href = site.url;
+  b.target = "_blank";
+  b.rel = "noopener noreferrer";
+  b.textContent = site.icon + " Abrir " + site.name;
+  b.style.cssText = "color:var(--btn-fg);text-decoration:none;display:inline-block;padding:0.8rem 2rem;background:var(--btn-bg);border-radius:999px;font-weight:600;";
+  h3.append(b);
+  const p = document.createElement("p");
+  p.className = "snip";
+  p.style.marginTop = "1rem";
+  p.textContent = site.url;
+  li.append(h3, p);
+  ol.append(li);
+
+  const wn = $("webnote");
+  wn.replaceChildren();
+  const link = (name, url) => {
+    const a = document.createElement("a");
+    a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = name;
+    return a;
+  };
+  const enc = encodeURIComponent(q);
+  wn.append("Site oficial encontrado. Para a web inteira, pesquise “" + q + "” no ",
+    link("Google", "https://www.google.com/search?q=" + enc), " ou no ",
+    link("DuckDuckGo", "https://duckduckgo.com/?q=" + enc), ".");
+}
+
+function renderResults() {
+  const res = st.res, all = res.hits;
+  const counts = new Map();
+  all.forEach(h => counts.set(h.d.c, (counts.get(h.d.c) || 0) + 1));
+  const tabs = $("tabs");
+  tabs.replaceChildren();
+  tabs.hidden = !all.length;
+  const mk = (label, n) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tab";
+    b.setAttribute("aria-pressed", String(st.cat === label));
+    b.append(label);
+    const s = document.createElement("span");
+    s.className = "n"; s.textContent = n;
+    b.append(s);
+    b.addEventListener("click", () => { st.cat = label; st.page = 1; renderResults(); });
+    tabs.append(b);
+  };
+  mk("Tudo", all.length);
+  [...counts.entries()].sort((a, b) => b[1] - a[1]).forEach(([c, n]) => mk(c, n));
+
+  const list = st.cat === "Tudo" ? all : all.filter(h => h.d.c === st.cat);
+  const secs = (res.ms / 1000).toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  $("stats").textContent = list.length + (list.length === 1 ? " resultado" : " resultados") + " (" + secs + " segundos)";
+
+  const dm = $("didyou");
+  dm.hidden = !res.fix;
+  dm.replaceChildren();
+  if (res.fix) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = res.fix;
+    b.addEventListener("click", () => go(res.fix));
+    dm.append("Você quis dizer: ", b, "?");
+  }
+  const pm = $("partial");
+  pm.hidden = !(res.partial && all.length);
+  pm.textContent = "Nenhum artigo contém todos os termos. Estes contêm alguns deles.";
+
+  const ol = $("hits");
+  ol.replaceChildren();
+  const pages = Math.max(1, Math.ceil(list.length / PER));
+  st.page = Math.min(st.page, pages);
+  list.slice((st.page - 1) * PER, st.page * PER).forEach(h => {
+    const li = document.createElement("li");
+    li.className = "hit";
+    const crumb = document.createElement("p");
+    crumb.className = "crumb";
+    crumb.textContent = "faro › " + norm(h.d.c) + " › " + h.d.id;
+    const h3 = document.createElement("h3");
+    const b = document.createElement("button");
+    b.type = "button";
+    hl(b, h.d.t, res.matched);
+    b.addEventListener("click", () => openDoc(h.di, "results"));
+    h3.append(b);
+    const p = document.createElement("p");
+    p.className = "snip";
+    hl(p, snippet(h.d, res.matched), res.matched);
+    const sc = document.createElement("p");
+    sc.className = "score";
+    sc.textContent = "relevância " + h.score.toFixed(2).replace(".", ",");
+    li.append(crumb, h3, p, sc);
+    ol.append(li);
+  });
+
+  const em = $("empty");
+  em.hidden = list.length > 0;
+  em.replaceChildren();
+  if (!list.length) {
+    const h = document.createElement("h2");
+    h.textContent = "Nenhum artigo encontrado para “" + st.q + "”";
+    const ul = document.createElement("ul");
+    ["Confira a ortografia das palavras.", "Use termos mais gerais, como “guerra” em vez de “batalha de Stalingrado”.", "Veja a resposta do Faro no painel ao lado — ela pode ter a informação mesmo sem artigo.", "Experimente a busca na web aberta, logo abaixo."].forEach(t => {
+      const li = document.createElement("li"); li.textContent = t; ul.append(li);
+    });
+    em.append(h, ul);
+  }
+
+  const pg = $("pager");
+  pg.replaceChildren();
+  pg.hidden = pages < 2;
+  if (pages > 1) {
+    const btn = (label, p, opts = {}) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = label;
+      if (opts.disabled) b.disabled = true;
+      if (opts.current) b.setAttribute("aria-current", "page");
+      b.addEventListener("click", () => { st.page = p; renderResults(); window.scrollTo(0, 0); });
+      pg.append(b);
+    };
+    btn("Anterior", st.page - 1, { disabled: st.page === 1 });
+    for (let i = 1; i <= pages; i++) btn(String(i), i, { current: i === st.page });
+    btn("Próxima", st.page + 1, { disabled: st.page === pages });
+  }
+
+  const wn = $("webnote");
+  wn.replaceChildren();
+  const link = (name, url) => {
+    const a = document.createElement("a");
+    a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = name;
+    return a;
+  };
+  const enc = encodeURIComponent(st.q);
+  wn.append("Este índice tem " + N + " artigos. Para a web inteira, pesquise “" + st.q + "” no ",
+    link("Google", "https://www.google.com/search?q=" + enc), " ou no ",
+    link("DuckDuckGo", "https://duckduckgo.com/?q=" + enc), ".");
+}
+
+function showAnswer(text) {
+  $("claude").hidden = false;
+  const body = $("claude-body");
+  body.classList.remove("loading");
+  body.replaceChildren();
+  text.split(/\n{2,}/).filter(Boolean).forEach(par => {
+    const p = document.createElement("p");
+    p.textContent = par.trim();
+    body.append(p);
+  });
+}
+
+function openDoc(di, from) {
+  const d = DOCS[di];
+  st.back = from;
+  setView("doc");
+  $("r-crumb").textContent = "faro › " + norm(d.c) + " › " + d.id;
+  $("r-title").textContent = d.t;
+  $("r-body").textContent = d.x;
+  const ul = $("r-rel");
+  ul.replaceChildren();
+  related(di).forEach(o => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = o.t;
+    b.addEventListener("click", () => openDoc(DOCS.indexOf(o), st.back));
+    const s = document.createElement("span");
+    s.textContent = o.c;
+    li.append(b, s);
+    ul.append(li);
+  });
+  window.scrollTo(0, 0);
+  $("r-title").focus({ preventScroll: true });
+}
+$("back").addEventListener("click", () => {
+  if (st.back === "results" && st.res) { setView("results"); renderResults(); }
+  else goHome();
+});
+function goHome() {
+  input.value = ""; syncClear(); closeSugg();
+  setView("home");
+  window.scrollTo(0, 0);
+}
+$("logo").addEventListener("click", goHome);
+$("lucky").addEventListener("click", () => openDoc(Math.floor(Math.random() * N), "home"));
+
+let items = [], sel = -1;
+function closeSugg() {
+  sugg.hidden = true; sel = -1; items = [];
+  input.setAttribute("aria-expanded", "false");
+  input.removeAttribute("aria-activedescendant");
+}
+function paintSugg() {
+  sugg.replaceChildren();
+  items.forEach((it, i) => {
+    const li = document.createElement("li");
+    li.id = "sg" + i; li.setAttribute("role", "option");
+    li.setAttribute("aria-selected", String(i === sel));
+    const t = document.createElement("span");
+    if (it.recent) t.className = "recent";
+    t.textContent = it.text;
+    li.append(t);
+    if (it.cat) { const c = document.createElement("span"); c.className = "cat"; c.textContent = it.cat; li.append(c); }
+    li.addEventListener("mousedown", e => e.preventDefault());
+    li.addEventListener("click", () => go(it.text));
+    sugg.append(li);
+  });
+  sugg.hidden = !items.length;
+  input.setAttribute("aria-expanded", String(items.length > 0));
+  if (sel >= 0) input.setAttribute("aria-activedescendant", "sg" + sel); else input.removeAttribute("aria-activedescendant");
+}
+function refreshSugg() {
+  const v = input.value;
+  items = v.trim() ? suggest(v) : store(true).map(text => ({ text, cat: "recente", recent: true }));
+  sel = -1;
+  paintSugg();
+}
+function syncClear() { $("clear").hidden = !input.value; }
+input.addEventListener("input", () => { syncClear(); refreshSugg(); });
+input.addEventListener("focus", refreshSugg);
+input.addEventListener("keydown", e => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (!items.length) return;
+    e.preventDefault();
+    sel = e.key === "ArrowDown" ? (sel + 1) % items.length : (sel <= 0 ? items.length - 1 : sel - 1);
+    paintSugg();
+  } else if (e.key === "Enter" && sel >= 0) {
+    e.preventDefault();
+    go(items[sel].text);
+  } else if (e.key === "Escape") {
+    closeSugg();
+  }
+});
+form.addEventListener("submit", e => { e.preventDefault(); go(input.value); });
+$("clear").addEventListener("click", () => { input.value = ""; syncClear(); input.focus(); });
+document.addEventListener("click", e => { if (!form.contains(e.target)) closeSugg(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !/^(INPUT|TEXTAREA)/.test(document.activeElement.tagName)) { e.preventDefault(); input.focus(); }
+});
+
+setView("home");
+</script>
+
+</body></html>
